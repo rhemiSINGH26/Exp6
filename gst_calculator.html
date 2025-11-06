@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GST Calculator</title>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 500px;
+            width: 100%;
+        }
+
+        h1 {
+            text-align: center;
+            color: #4169E1;
+            margin-bottom: 30px;
+            font-size: 32px;
+            font-weight: 700;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+            font-size: 15px;
+        }
+
+        input[type="number"] {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            outline: none;
+        }
+
+        input[type="number"]:focus {
+            border-color: #4169E1;
+            box-shadow: 0 0 0 3px rgba(65, 105, 225, 0.1);
+        }
+
+        select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            outline: none;
+            appearance: none;
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+            background-repeat: no-repeat;
+            background-position: right 10px center;
+            background-size: 20px;
+            padding-right: 40px;
+        }
+
+        select:focus {
+            border-color: #4169E1;
+            box-shadow: 0 0 0 3px rgba(65, 105, 225, 0.1);
+        }
+
+        .results {
+            margin-top: 30px;
+            padding: 0;
+            display: none;
+        }
+
+        .results.show {
+            display: block;
+            animation: slideIn 0.5s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .result-card {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            border: 2px solid #e9ecef;
+        }
+
+        .result-label {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .result-value {
+            font-size: 20px;
+            font-weight: 700;
+            color: #4169E1;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+        }
+
+        .btn-reset {
+            background: #4169E1;
+            color: white;
+        }
+
+        .btn-reset:hover {
+            background: #3658cc;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(65, 105, 225, 0.3);
+        }
+
+        .btn-reset:active {
+            transform: translateY(0);
+        }
+
+        .error {
+            color: #e74c3c;
+            font-size: 14px;
+            margin-top: 5px;
+            display: none;
+        }
+
+        .error.show {
+            display: block;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 30px 20px;
+            }
+
+            h1 {
+                font-size: 28px;
+            }
+
+            .result-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>GST Calculator</h1>
+        
+        <form id="gstForm">
+            <div class="form-group">
+                <label for="amount">Amount:</label>
+                <input type="number" id="amount" placeholder="Enter Amount" min="0" step="0.01" required>
+                <span class="error" id="amountError">Please enter a valid amount</span>
+            </div>
+
+            <div class="form-group">
+                <label for="gstRate">GST (%):</label>
+                <select id="gstRate" required>
+                    <option value="">Select GST Rate</option>
+                    <option value="3">3%</option>
+                    <option value="5">5%</option>
+                    <option value="12">12%</option>
+                    <option value="18">18%</option>
+                    <option value="28">28%</option>
+                </select>
+                <span class="error" id="gstRateError">Please select a GST rate</span>
+            </div>
+        </form>
+
+        <div class="results" id="results">
+            <div class="result-grid">
+                <div class="result-card">
+                    <div class="result-label">Actual Amount:</div>
+                    <div class="result-value" id="actualAmount">0.00</div>
+                </div>
+                <div class="result-card">
+                    <div class="result-label">GST:</div>
+                    <div class="result-value" id="gstAmount">0.00</div>
+                </div>
+                <div class="result-card">
+                    <div class="result-label">Total:</div>
+                    <div class="result-value" id="totalAmount">0.00</div>
+                </div>
+            </div>
+            
+            <button type="button" class="btn btn-reset" id="resetBtn">Reset</button>
+        </div>
+    </div>
+
+    <script>
+        $(document).ready(function() {
+            // Function to calculate GST
+            function calculateGST() {
+                // Clear previous errors
+                $('.error').removeClass('show');
+                
+                // Get input values
+                const amount = parseFloat($('#amount').val());
+                const gstRate = parseFloat($('#gstRate').val());
+                
+                // Validate inputs
+                let isValid = true;
+                
+                if (isNaN(amount) || amount <= 0) {
+                    $('#amountError').addClass('show');
+                    isValid = false;
+                }
+                
+                if (isNaN(gstRate) || gstRate === '') {
+                    $('#gstRateError').addClass('show');
+                    isValid = false;
+                }
+                
+                if (!isValid) {
+                    $('#results').removeClass('show');
+                    return;
+                }
+                
+                // Calculate GST values
+                const actualAmount = amount;
+                const gstAmount = (amount * gstRate) / 100;
+                const totalAmount = amount + gstAmount;
+                
+                // Display results
+                $('#actualAmount').text(actualAmount.toFixed(2));
+                $('#gstAmount').text(gstAmount.toFixed(2));
+                $('#totalAmount').text(totalAmount.toFixed(2));
+                
+                $('#results').addClass('show');
+            }
+            
+            // Calculate on amount input change
+            $('#amount').on('input', function() {
+                if ($('#gstRate').val() !== '') {
+                    calculateGST();
+                }
+            });
+            
+            // Calculate on GST rate change
+            $('#gstRate').on('change', function() {
+                calculateGST();
+            });
+            
+            // Reset button handler
+            $('#resetBtn').on('click', function() {
+                // Clear all input fields
+                $('#amount').val('');
+                $('#gstRate').val('');
+                
+                // Clear errors
+                $('.error').removeClass('show');
+                
+                // Hide results with fade out effect
+                $('#results').fadeOut(300, function() {
+                    $(this).removeClass('show').css('display', '');
+                });
+                
+                // Reset result values
+                $('#actualAmount').text('0.00');
+                $('#gstAmount').text('0.00');
+                $('#totalAmount').text('0.00');
+                
+                // Focus on amount input
+                $('#amount').focus();
+            });
+            
+            // Clear error on input
+            $('#amount').on('input', function() {
+                $('#amountError').removeClass('show');
+            });
+            
+            $('#gstRate').on('change', function() {
+                $('#gstRateError').removeClass('show');
+            });
+            
+            // Form submit handler (prevent default)
+            $('#gstForm').on('submit', function(e) {
+                e.preventDefault();
+            });
+        });
+    </script>
+</body>
+</html>

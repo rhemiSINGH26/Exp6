@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Payroll Calculator</title>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 500px;
+            width: 100%;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 28px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        input[type="number"] {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            outline: none;
+        }
+
+        input[type="number"]:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .btn-calculate {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            margin-top: 10px;
+        }
+
+        .btn-calculate:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-calculate:active {
+            transform: translateY(0);
+        }
+
+        .results {
+            margin-top: 30px;
+            padding: 25px;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border-radius: 12px;
+            display: none;
+        }
+
+        .results.show {
+            display: block;
+            animation: slideIn 0.5s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.5);
+        }
+
+        .result-item:last-child {
+            margin-bottom: 0;
+            padding-bottom: 0;
+            border-bottom: none;
+        }
+
+        .result-label {
+            font-weight: 600;
+            color: #333;
+            font-size: 16px;
+        }
+
+        .result-value {
+            font-weight: 700;
+            font-size: 18px;
+        }
+
+        .gross-salary {
+            color: #667eea;
+        }
+
+        .tax-amount {
+            color: #e74c3c;
+        }
+
+        .net-salary {
+            color: #27ae60;
+            font-size: 20px;
+        }
+
+        .error {
+            color: #e74c3c;
+            font-size: 14px;
+            margin-top: 5px;
+            display: none;
+        }
+
+        .error.show {
+            display: block;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 30px 20px;
+            }
+
+            h1 {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Employee Payroll Calculator</h1>
+        
+        <form id="payrollForm">
+            <div class="form-group">
+                <label for="basicSalary">Basic Salary:</label>
+                <input type="number" id="basicSalary" placeholder="Enter Basic Salary" min="0" step="0.01" required>
+                <span class="error" id="basicSalaryError">Please enter a valid amount</span>
+            </div>
+
+            <div class="form-group">
+                <label for="hra">HRA:</label>
+                <input type="number" id="hra" placeholder="Enter HRA" min="0" step="0.01" required>
+                <span class="error" id="hraError">Please enter a valid amount</span>
+            </div>
+
+            <div class="form-group">
+                <label for="da">DA:</label>
+                <input type="number" id="da" placeholder="Enter DA" min="0" step="0.01" required>
+                <span class="error" id="daError">Please enter a valid amount</span>
+            </div>
+
+            <div class="form-group">
+                <label for="incentive">Incentive:</label>
+                <input type="number" id="incentive" placeholder="Enter Incentive/Allowances" min="0" step="0.01" required>
+                <span class="error" id="incentiveError">Please enter a valid amount</span>
+            </div>
+
+            <button type="submit" class="btn-calculate">Calculate Salary</button>
+        </form>
+
+        <div class="results" id="results">
+            <div class="result-item">
+                <span class="result-label">Gross Salary:</span>
+                <span class="result-value gross-salary" id="grossSalary">0.00</span>
+            </div>
+            <div class="result-item">
+                <span class="result-label">Tax Amount:</span>
+                <span class="result-value tax-amount" id="taxAmount">0.00</span>
+            </div>
+            <div class="result-item">
+                <span class="result-label">Net Salary:</span>
+                <span class="result-value net-salary" id="netSalary">0.00</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        $(document).ready(function() {
+            // Form submission handler
+            $('#payrollForm').on('submit', function(e) {
+                e.preventDefault();
+                
+                // Clear previous errors
+                $('.error').removeClass('show');
+                
+                // Get input values
+                const basicSalary = parseFloat($('#basicSalary').val());
+                const hra = parseFloat($('#hra').val());
+                const da = parseFloat($('#da').val());
+                const incentive = parseFloat($('#incentive').val());
+                
+                // Validate inputs
+                let isValid = true;
+                
+                if (isNaN(basicSalary) || basicSalary < 0) {
+                    $('#basicSalaryError').addClass('show');
+                    isValid = false;
+                }
+                
+                if (isNaN(hra) || hra < 0) {
+                    $('#hraError').addClass('show');
+                    isValid = false;
+                }
+                
+                if (isNaN(da) || da < 0) {
+                    $('#daError').addClass('show');
+                    isValid = false;
+                }
+                
+                if (isNaN(incentive) || incentive < 0) {
+                    $('#incentiveError').addClass('show');
+                    isValid = false;
+                }
+                
+                if (!isValid) {
+                    return;
+                }
+                
+                // Calculate Gross Salary
+                const grossSalary = basicSalary + hra + da + incentive;
+                
+                // Calculate Tax Amount based on tax slabs
+                let taxRate = 0;
+                
+                if (grossSalary > 80000) {
+                    taxRate = 0.20; // 20%
+                } else if (grossSalary > 60000) {
+                    taxRate = 0.15; // 15%
+                } else if (grossSalary > 40000) {
+                    taxRate = 0.10; // 10%
+                } else if (grossSalary > 20000) {
+                    taxRate = 0.05; // 5%
+                } else {
+                    taxRate = 0; // No tax
+                }
+                
+                const taxAmount = grossSalary * taxRate;
+                
+                // Calculate Net Salary
+                const netSalary = grossSalary - taxAmount;
+                
+                // Display results with animation
+                $('#grossSalary').text(grossSalary.toFixed(2));
+                $('#taxAmount').text(taxAmount.toFixed(2));
+                $('#netSalary').text(netSalary.toFixed(2));
+                
+                $('#results').addClass('show');
+                
+                // Smooth scroll to results
+                $('html, body').animate({
+                    scrollTop: $('#results').offset().top - 20
+                }, 500);
+            });
+            
+            // Clear error on input
+            $('input[type="number"]').on('input', function() {
+                $(this).next('.error').removeClass('show');
+            });
+            
+            // Add input animation
+            $('input[type="number"]').on('focus', function() {
+                $(this).parent().addClass('focused');
+            }).on('blur', function() {
+                $(this).parent().removeClass('focused');
+            });
+        });
+    </script>
+</body>
+</html>
